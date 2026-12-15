@@ -1,16 +1,19 @@
 import React, { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { analyseFinances, calculateEmi, compareDecisions, explainProfile, money, simulate } from "./engine";
+import { ArrowRight, BarChart3, ChevronRight, Compass, Fingerprint, Orbit, ShieldCheck, Sparkles } from "lucide-react";
+import { FinancialHero } from "./components/ui/hero-section";
 import "./styles.css";
 
 const initial = { income: 45000, expenses: 18000, debt: 7000, savings: 60000 };
 const nav = [
-  ["overview", "Overview", "◫"], ["financial", "Financial DNA", "◉"],
-  ["decision", "Decision Room", "◇"], ["future", "Future Simulator", "⌁"],
-  ["companion", "AI Companion", "✳"]
+  ["overview", "Overview", BarChart3], ["financial", "Financial DNA", Fingerprint],
+  ["decision", "Decision Room", Compass], ["future", "Future Simulator", Orbit],
+  ["companion", "AI Companion", Sparkles]
 ];
 
 function App() {
+  const [showLanding, setShowLanding] = useState(true);
   const [page, setPage] = useState("overview");
   const [profile, setProfile] = useState(() => {
     try { return JSON.parse(localStorage.getItem("credora-profile")) || initial; } catch { return initial; }
@@ -51,12 +54,16 @@ function App() {
     setChat(c => [...c, { role: "user", text: q }, { role: "assistant", text: answer }]); setQuestion("");
   }
 
+  if (showLanding) {
+    return <LandingPage onEnter={() => { setPage("overview"); setShowLanding(false); }} />;
+  }
+
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">C</div><div><b>CREDORA</b><small>FINANCIAL INTELLIGENCE</small></div></div>
       <div className="workspace-label">WORKSPACE</div>
-      <nav>{nav.map(([id, label, icon]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => setPage(id)}><span>{icon}</span>{label}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="secure-dot"/> Your data stays in this browser<br/><small>Prototype · No bank connection</small></div>
+      <nav>{nav.map(([id, label, Icon]) => <button key={id} className={page === id ? "nav-item active" : "nav-item"} onClick={() => setPage(id)}><Icon size={17} strokeWidth={1.8}/>{label}</button>)}</nav>
+      <div className="sidebar-bottom"><ShieldCheck size={15}/><div><b>Your data stays here</b><br/><small>Browser-only prototype</small></div></div>
     </aside>
     <main className="main">
       <header className="topbar"><div><span className="eyebrow">PERSONAL FINANCE WORKSPACE</span><h1>{nav.find(n => n[0] === page)?.[1]}</h1></div><div className="top-actions"><span className="local-tag">INDIA · INR</span><div className="avatar">U</div></div></header>
@@ -73,13 +80,46 @@ function App() {
 function Metric({ label, value, note, accent }) {
   return <div className="metric card"><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-note">{note}</div>{accent && <div className="metric-accent"/>}</div>;
 }
+
+function LandingPage({ onEnter }) {
+  return <main className="public-landing">
+    <FinancialHero
+      title={<>Ready to Transform Your <br/><span>Financial Future?</span></>}
+      description="Understand your money, compare important decisions and see how each choice could shape the months ahead."
+      buttonText="Open CREDORA"
+      onButtonClick={onEnter}
+      imageUrl1="https://cdn.21st.dev/assets/mirror/d7/d7533ad5cde53f489a6fbdc36cccfa46987e961526dcaaad89284f9853767c41.jpg"
+      imageUrl2="https://cdn.21st.dev/assets/mirror/00/00f72bf54c03c3849745dc757b127fd8b7828ed3d17045f39da3273618a02529.jpg"
+    />
+    <section className="public-info" id="information">
+      <div className="public-info-heading">
+        <span>THE CREDORA APPROACH</span>
+        <h2>Make decisions from a clearer picture.</h2>
+        <p>CREDORA connects your current financial position with practical decisions and long-term life impact.</p>
+      </div>
+      <div className="public-info-grid">
+        <article><span>01</span><b>Understand</b><h3>Financial Intelligence</h3><p>Build a private financial profile using income, expenses, savings and existing debt payments.</p></article>
+        <article><span>02</span><b>Decide</b><h3>Decision Intelligence</h3><p>Compare borrowing, saving, borrowing less and reconsidering a purchase before you commit.</p></article>
+        <article><span>03</span><b>Foresee</b><h3>Life Impact</h3><p>Stress-test 6, 12 or 24-month scenarios with income shocks and unexpected expenses.</p></article>
+      </div>
+      <div className="public-trust">
+        <ShieldCheck size={22}/>
+        <div><strong>Private by design</strong><p>Prototype values stay in this browser. CREDORA does not connect to bank accounts or collect financial credentials.</p></div>
+        <button onClick={onEnter}>Enter workspace <ArrowRight size={17}/></button>
+      </div>
+    </section>
+  </main>;
+}
+
 function Overview({ analysis: a, setPage }) {
   return <div className="content">
     <section className="hero"><div><span className="pill">YOUR MONEY, UNDERSTOOD</span><h2>See your finances.<br/><em>Choose with clarity.</em></h2><p>CREDORA connects your current financial picture, the decisions in front of you and the possible futures ahead.</p><button className="primary" onClick={() => setPage("financial")}>Build my Financial DNA <span>→</span></button></div><div className="hero-orbit"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit-core"><span>₹</span><small>INTELLIGENCE</small></div><div className="orbit-node node-a">01<br/><small>UNDERSTAND</small></div><div className="orbit-node node-b">02<br/><small>DECIDE</small></div><div className="orbit-node node-c">03<br/><small>FORESEE</small></div></div></section>
     <div className="section-head"><div><span className="eyebrow">YOUR FINANCIAL SNAPSHOT</span><h3>Know where you stand</h3></div><button className="text-button" onClick={() => setPage("financial")}>Edit profile ↗</button></div>
     <div className="metrics-grid"><Metric label="Monthly income" value={money(a.income)} note="User-entered income"/><Metric label="Monthly commitments" value={money(a.expenses + a.debt)} note="Expenses + existing debt"/><Metric label="Monthly surplus" value={money(a.surplus)} note="Before new goals" accent/><Metric label="Emergency runway" value={`${a.emergencyMonths.toFixed(1)} mo`} note="Savings ÷ monthly expenses"/></div>
-    <div className="two-col"><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 01</span><h3>Financial Intelligence</h3></div><span className="round-icon">◉</span></div><p>Understand income, spending, savings and existing commitments in one clear picture.</p><div className="mini-row"><span>Financial snapshot</span><b>{a.score}/100</b></div><div className="progress"><i style={{width:`${a.score}%`}}/></div><button className="secondary" onClick={() => setPage("financial")}>Explore Financial DNA →</button></div><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 02</span><h3>Decision Intelligence</h3></div><span className="round-icon">◇</span></div><p>Compare borrowing, saving, borrowing less or reconsidering an expense.</p><div className="mini-row"><span>Decision workspace</span><b>4 pathways</b></div><div className="choice-chips"><span>Borrow</span><span>Save</span><span>Reduce</span><span>Reconsider</span></div><button className="secondary" onClick={() => setPage("decision")}>Open Decision Room →</button></div></div>
-    <div className="card banner"><div><span className="eyebrow">ENGINE 03 · LIFE IMPACT</span><h3>Don't just plan for today.<br/>Explore what comes next.</h3><p>Stress-test a decision across 6, 12 or 24 months.</p></div><button className="primary" onClick={() => setPage("future")}>Open Future Simulator →</button></div>
+    <div className="landing-content">
+      <div className="two-col"><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 01</span><h3>Financial Intelligence</h3></div><span className="round-icon">◉</span></div><p>Understand income, spending, savings and existing commitments in one clear picture.</p><div className="mini-row"><span>Financial snapshot</span><b>{a.score}/100</b></div><div className="progress"><i style={{width:`${a.score}%`}}/></div><button className="secondary" onClick={() => setPage("financial")}>Explore Financial DNA →</button></div><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 02</span><h3>Decision Intelligence</h3></div><span className="round-icon">◇</span></div><p>Compare borrowing, saving, borrowing less or reconsidering an expense.</p><div className="mini-row"><span>Decision workspace</span><b>4 pathways</b></div><div className="choice-chips"><span>Borrow</span><span>Save</span><span>Reduce</span><span>Reconsider</span></div><button className="secondary" onClick={() => setPage("decision")}>Open Decision Room →</button></div></div>
+      <div className="card banner"><div><span className="eyebrow">ENGINE 03 · LIFE IMPACT</span><h3>Don't just plan for today.<br/>Explore what comes next.</h3><p>Stress-test a decision across 6, 12 or 24 months.</p></div><button className="primary" onClick={() => setPage("future")}>Open Future Simulator →</button></div>
+    </div>
   </div>;
 }
 function Financial({ profile, update, analysis: a, saved }) {
