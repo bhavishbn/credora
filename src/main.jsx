@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { analyseFinances, calculateEmi, compareDecisions, explainProfile, money, simulate } from "./engine";
 import { ArrowRight, BarChart3, ChevronRight, Compass, Fingerprint, Orbit, ShieldCheck, Sparkles } from "lucide-react";
+import { FinancialHero } from "./components/ui/hero-section";
 import "./styles.css";
 
 const initial = { income: 45000, expenses: 18000, debt: 7000, savings: 60000 };
@@ -94,15 +95,14 @@ function Overview({ analysis: a, setPage }) {
   return <div className="landing-page">
     <div className="landing-glow"/>
     <LandingHeader setPage={setPage}/>
-    <section className="landing-hero">
-      <span className="hero-badge"><b>New</b> Personal financial intelligence</span>
-      <h1>Make your financial<br/><em>decisions with clarity.</em></h1>
-      <p>Understand your money, compare the choices in front of you and see how each path could shape the months ahead.</p>
-      <div className="hero-actions">
-        <button className="primary" onClick={() => setPage("financial")}>Build my Financial DNA <ChevronRight size={18}/></button>
-        <button className="hero-link" onClick={() => setPage("future")}>Explore scenarios <ArrowRight size={16}/></button>
-      </div>
-    </section>
+    <FinancialHero
+      title={<>Ready to understand your <br/><span>financial future?</span></>}
+      description="Make informed financial decisions with CREDORA's personal finance intelligence. Understand your money, compare alternatives and see what could come next."
+      buttonText="Build my Financial DNA"
+      onButtonClick={() => setPage("financial")}
+      imageUrl1="https://cdn.21st.dev/assets/mirror/d7/d7533ad5cde53f489a6fbdc36cccfa46987e961526dcaaad89284f9853767c41.jpg"
+      imageUrl2="https://cdn.21st.dev/assets/mirror/00/00f72bf54c03c3849745dc757b127fd8b7828ed3d17045f39da3273618a02529.jpg"
+    />
     <section className="landing-dashboard" aria-label="CREDORA financial snapshot preview">
       <div className="dashboard-topbar"><div className="dashboard-dots"><i/><i/><i/></div><span>Financial workspace</span><div className="dashboard-avatar">U</div></div>
       <div className="dashboard-body">
