@@ -10,9 +10,13 @@
 }
 
 body {
-  background:
-    radial-gradient(circle at 78% 8%, rgba(126, 170, 255, .10), transparent 24rem),
-    #f7f9fc;
+  background-color: #f7f9fc;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .68), rgba(255, 255, 255, .68)),
+    url("/finance-pattern.png");
+  background-size: auto, 720px 360px;
+  background-repeat: repeat;
+  background-attachment: fixed;
 }
 
 .sidebar {
@@ -662,14 +666,20 @@ body {
 
 .public-landing {
   min-height: 100vh;
-  background: #07111f;
+  background-color: #07111f;
+  background-image:
+    linear-gradient(rgba(7, 17, 31, .88), rgba(7, 17, 31, .88)),
+    url("/finance-pattern.png");
+  background-size: auto, 720px 360px;
+  background-repeat: repeat;
+  background-attachment: fixed;
 }
 
 .public-landing .financial-hero {
   min-height: 100vh;
   margin: 0;
   border-radius: 0;
-  background: #07111f;
+  background: transparent;
   color: #fff;
 }
 
@@ -683,8 +693,8 @@ body {
 
 .public-landing .financial-hero-wash {
   background:
-    radial-gradient(circle at 82% 46%, rgba(46, 111, 177, .18), transparent 26rem),
-    linear-gradient(90deg, rgba(7, 17, 31, .98) 0%, rgba(7, 17, 31, .78) 54%, rgba(7, 17, 31, .92) 100%);
+    radial-gradient(circle at 82% 46%, rgba(46, 111, 177, .16), transparent 26rem),
+    linear-gradient(90deg, rgba(7, 17, 31, .84) 0%, rgba(7, 17, 31, .62) 54%, rgba(7, 17, 31, .82) 100%);
 }
 
 .public-landing .financial-hero-inner {
@@ -753,7 +763,7 @@ body {
 }
 
 .public-info {
-  background: #f7f9fc;
+  background: rgba(247, 249, 252, .9);
   color: #1b2638;
   padding: 100px max(24px, calc((100% - 1180px) / 2));
 }
