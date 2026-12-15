@@ -52,7 +52,7 @@ function App() {
     setChat(c => [...c, { role: "user", text: q }, { role: "assistant", text: answer }]); setQuestion("");
   }
 
-  return <div className="app-shell">
+  return <div className={`app-shell ${page === "overview" ? "landing-mode" : ""}`}>
     <aside className="sidebar">
       <div className="brand"><div className="brand-mark">C</div><div><b>CREDORA</b><small>FINANCIAL INTELLIGENCE</small></div></div>
       <div className="workspace-label">WORKSPACE</div>
@@ -74,13 +74,61 @@ function App() {
 function Metric({ label, value, note, accent }) {
   return <div className="metric card"><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-note">{note}</div>{accent && <div className="metric-accent"/>}</div>;
 }
+
+function LandingHeader({ setPage }) {
+  return <header className="landing-header">
+    <button className="landing-brand" onClick={() => setPage("overview")} aria-label="CREDORA home">
+      <span className="landing-brand-mark">C</span><span>CREDORA</span>
+    </button>
+    <nav aria-label="Primary navigation">
+      <button onClick={() => setPage("overview")} className="active">Home</button>
+      <button onClick={() => setPage("financial")}>Financial DNA</button>
+      <button onClick={() => setPage("decision")}>Decision Room</button>
+      <button onClick={() => setPage("future")}>Simulator</button>
+    </nav>
+    <button className="landing-start" onClick={() => setPage("financial")}>Get Started <ChevronRight size={17}/></button>
+  </header>;
+}
+
 function Overview({ analysis: a, setPage }) {
-  return <div className="content">
-    <section className="hero"><div className="hero-copy"><span className="hero-badge"><b>New</b> Your financial picture, made clear</span><h2>See your finances.<br/><em>Choose with clarity.</em></h2><p>CREDORA connects your current financial picture, the decisions in front of you and the possible futures ahead.</p><div className="hero-actions"><button className="primary" onClick={() => setPage("financial")}>Build my Financial DNA <ChevronRight size={18}/></button><button className="hero-link" onClick={() => setPage("future")}>Explore scenarios <ArrowRight size={16}/></button></div></div><div className="hero-orbit"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="orbit-core"><span>₹</span><small>INTELLIGENCE</small></div><div className="orbit-node node-a"><b>01</b><small>UNDERSTAND</small></div><div className="orbit-node node-b"><b>02</b><small>DECIDE</small></div><div className="orbit-node node-c"><b>03</b><small>FORESEE</small></div></div></section>
-    <div className="section-head"><div><span className="eyebrow">YOUR FINANCIAL SNAPSHOT</span><h3>Know where you stand</h3></div><button className="text-button" onClick={() => setPage("financial")}>Edit profile ↗</button></div>
-    <div className="metrics-grid"><Metric label="Monthly income" value={money(a.income)} note="User-entered income"/><Metric label="Monthly commitments" value={money(a.expenses + a.debt)} note="Expenses + existing debt"/><Metric label="Monthly surplus" value={money(a.surplus)} note="Before new goals" accent/><Metric label="Emergency runway" value={`${a.emergencyMonths.toFixed(1)} mo`} note="Savings ÷ monthly expenses"/></div>
-    <div className="two-col"><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 01</span><h3>Financial Intelligence</h3></div><span className="round-icon">◉</span></div><p>Understand income, spending, savings and existing commitments in one clear picture.</p><div className="mini-row"><span>Financial snapshot</span><b>{a.score}/100</b></div><div className="progress"><i style={{width:`${a.score}%`}}/></div><button className="secondary" onClick={() => setPage("financial")}>Explore Financial DNA →</button></div><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 02</span><h3>Decision Intelligence</h3></div><span className="round-icon">◇</span></div><p>Compare borrowing, saving, borrowing less or reconsidering an expense.</p><div className="mini-row"><span>Decision workspace</span><b>4 pathways</b></div><div className="choice-chips"><span>Borrow</span><span>Save</span><span>Reduce</span><span>Reconsider</span></div><button className="secondary" onClick={() => setPage("decision")}>Open Decision Room →</button></div></div>
-    <div className="card banner"><div><span className="eyebrow">ENGINE 03 · LIFE IMPACT</span><h3>Don't just plan for today.<br/>Explore what comes next.</h3><p>Stress-test a decision across 6, 12 or 24 months.</p></div><button className="primary" onClick={() => setPage("future")}>Open Future Simulator →</button></div>
+  return <div className="landing-page">
+    <div className="landing-glow"/>
+    <LandingHeader setPage={setPage}/>
+    <section className="landing-hero">
+      <span className="hero-badge"><b>New</b> Personal financial intelligence</span>
+      <h1>Make your financial<br/><em>decisions with clarity.</em></h1>
+      <p>Understand your money, compare the choices in front of you and see how each path could shape the months ahead.</p>
+      <div className="hero-actions">
+        <button className="primary" onClick={() => setPage("financial")}>Build my Financial DNA <ChevronRight size={18}/></button>
+        <button className="hero-link" onClick={() => setPage("future")}>Explore scenarios <ArrowRight size={16}/></button>
+      </div>
+    </section>
+    <section className="landing-dashboard" aria-label="CREDORA financial snapshot preview">
+      <div className="dashboard-topbar"><div className="dashboard-dots"><i/><i/><i/></div><span>Financial workspace</span><div className="dashboard-avatar">U</div></div>
+      <div className="dashboard-body">
+        <aside>
+          <div className="dashboard-mini-brand">C</div>
+          {[["Overview","◫"],["Financial DNA","◉"],["Decision Room","◇"],["Future Simulator","⌁"]].map(([label,icon])=><button key={label}><span>{icon}</span>{label}</button>)}
+        </aside>
+        <div className="dashboard-main">
+          <div className="dashboard-heading"><div><small>YOUR FINANCIAL SNAPSHOT</small><h3>Know where you stand</h3></div><button onClick={() => setPage("financial")}>Update profile</button></div>
+          <div className="dashboard-metrics">
+            <Metric label="Monthly income" value={money(a.income)} note="User-entered income"/>
+            <Metric label="Monthly commitments" value={money(a.expenses + a.debt)} note="Expenses + existing debt"/>
+            <Metric label="Monthly surplus" value={money(a.surplus)} note="Before new goals" accent/>
+            <Metric label="Emergency runway" value={`${a.emergencyMonths.toFixed(1)} mo`} note="Savings ÷ monthly expenses"/>
+          </div>
+          <div className="dashboard-panels">
+            <div className="dashboard-panel"><div><small>MONTHLY SURPLUS</small><b>{money(a.surplus)}</b></div><div className="mini-chart"><i/><i/><i/><i/><i/><i/></div></div>
+            <div className="dashboard-panel"><div><small>FINANCIAL SNAPSHOT</small><b>{a.score}<span>/100</span></b></div><div className="mini-ring" style={{"--score":`${a.score}%`}}><span>{a.score}</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div className="landing-content">
+      <div className="two-col"><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 01</span><h3>Financial Intelligence</h3></div><span className="round-icon">◉</span></div><p>Understand income, spending, savings and existing commitments in one clear picture.</p><div className="mini-row"><span>Financial snapshot</span><b>{a.score}/100</b></div><div className="progress"><i style={{width:`${a.score}%`}}/></div><button className="secondary" onClick={() => setPage("financial")}>Explore Financial DNA →</button></div><div className="card panel"><div className="panel-title"><div><span className="eyebrow">ENGINE 02</span><h3>Decision Intelligence</h3></div><span className="round-icon">◇</span></div><p>Compare borrowing, saving, borrowing less or reconsidering an expense.</p><div className="mini-row"><span>Decision workspace</span><b>4 pathways</b></div><div className="choice-chips"><span>Borrow</span><span>Save</span><span>Reduce</span><span>Reconsider</span></div><button className="secondary" onClick={() => setPage("decision")}>Open Decision Room →</button></div></div>
+      <div className="card banner"><div><span className="eyebrow">ENGINE 03 · LIFE IMPACT</span><h3>Don't just plan for today.<br/>Explore what comes next.</h3><p>Stress-test a decision across 6, 12 or 24 months.</p></div><button className="primary" onClick={() => setPage("future")}>Open Future Simulator →</button></div>
+    </div>
   </div>;
 }
 function Financial({ profile, update, analysis: a, saved }) {
