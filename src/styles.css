@@ -12,9 +12,9 @@
 body {
   background-color: #f7f9fc;
   background-image:
-    linear-gradient(rgba(255, 255, 255, .68), rgba(255, 255, 255, .68)),
+    linear-gradient(rgba(255, 255, 255, .94), rgba(255, 255, 255, .94)),
     url("/finance-pattern.png");
-  background-size: auto, 720px 360px;
+  background-size: auto, 1440px 720px;
   background-repeat: repeat;
   background-attachment: fixed;
 }
@@ -668,9 +668,9 @@ body {
   min-height: 100vh;
   background-color: #07111f;
   background-image:
-    linear-gradient(rgba(7, 17, 31, .88), rgba(7, 17, 31, .88)),
+    linear-gradient(rgba(7, 17, 31, .96), rgba(7, 17, 31, .96)),
     url("/finance-pattern.png");
-  background-size: auto, 720px 360px;
+  background-size: auto, 1440px 720px;
   background-repeat: repeat;
   background-attachment: fixed;
 }
@@ -763,7 +763,7 @@ body {
 }
 
 .public-info {
-  background: rgba(247, 249, 252, .9);
+  background: rgba(247, 249, 252, .96);
   color: #1b2638;
   padding: 100px max(24px, calc((100% - 1180px) / 2));
 }
